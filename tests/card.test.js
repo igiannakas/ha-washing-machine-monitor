@@ -4,6 +4,18 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 
+// Close only dismisses a sheet, so it is the one darker-grey button (.28 against the rows' .05 and
+// .07), with its glyph in the text colour: it must not read as one more wash row (house style).
+function assertDismiss(root, label) {
+  const css = root.querySelector("style").textContent;
+  assert.match(css, /button\.dismiss \{ background: rgba\(var\(--rgb-primary-text-color, 33,33,33\), \.28\);/, `${label}: Close is the darker grey`);
+  assert.match(css, /button\.dismiss \.glyph \{ background: rgba\(var\(--rgb-primary-text-color, 33,33,33\), \.14\); \}/, `${label}: its glyph circle`);
+  assert.match(css, /button\.dismiss \.glyph ha-icon \{ color: var\(--primary-text-color\); \}/, `${label}: its glyph reads on the grey`);
+  const buttons = root.querySelectorAll(".dismiss");
+  assert.strictEqual(buttons.length, 1, `${label}: one way out`);
+  assert.strictEqual(buttons[0], root.querySelector(".close"), `${label}: the way out is Close`);
+}
+
 const SRC = fs.readFileSync(path.join(__dirname, "..", "custom_components", "washing_machine_monitor", "www", "washing-machine-card.js"), "utf8");
 const TZ = "Europe/London";
 const MIN = 60000;
@@ -195,6 +207,7 @@ const pill = (r) => (r.querySelector(".pill").hidden ? null : text(r.querySelect
         assert.match(g.style.background, /green/);
         assert.match(g.querySelector("ha-icon").style.color, /green/);
       }
+      assertDismiss(sheet.shadowRoot, "day sheet");
       sheet.shadowRoot.querySelector(".close").click();
       assert(!window.document.querySelector("wmc-day-sheet"));
     }
@@ -346,6 +359,7 @@ const pill = (r) => (r.querySelector(".pill").hidden ? null : text(r.querySelect
     card.hass = { ...hass };
     await tick(10);
     eq(window.document.querySelectorAll("wmc-wash-sheet").length, 1, "opened once");
+    assertDismiss(sr, "wash sheet");
     sr.querySelector(".close").click();
     assert(!window.document.querySelector("wmc-wash-sheet"), "Close closes it");
 

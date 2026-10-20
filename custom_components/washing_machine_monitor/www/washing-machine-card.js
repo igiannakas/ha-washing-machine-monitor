@@ -28,7 +28,7 @@
  *   navigation_path: /lovelace/washing-machine   # optional
  */
 
-const WMC_VERSION = "1.4.3";
+const WMC_VERSION = "1.4.4";
 const WMC_TAG = "washing-machine-card";
 const WMC_DOMAIN = "washing_machine_monitor";
 /* The "washing done" push opens the dashboard with ?wash=<when the wash finished, in Unix seconds>. */
@@ -235,6 +235,11 @@ const DIALOG_CSS = `
     background: rgba(var(--rgb-primary-text-color, 33,33,33), .07); color: var(--primary-text-color); }
   button .glyph { flex-basis: 36px; height: 36px; background: ${tint(C.grey, 20)}; }
   button .glyph ha-icon { --mdc-icon-size: 22px; color: ${C.grey}; }
+  /* Close – the button that only dismisses the pop-up – is a darker grey than the rows
+     above it, so it reads as the way out rather than one more row (house style, as the custom cards). */
+  button.dismiss { background: rgba(var(--rgb-primary-text-color, 33,33,33), .28); color: var(--primary-text-color); }
+  button.dismiss .glyph { background: rgba(var(--rgb-primary-text-color, 33,33,33), .14); }
+  button.dismiss .glyph ha-icon { color: var(--primary-text-color); }
   button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
   button:active { filter: brightness(.92); }
   /* The day's washes, each in its glyph's circle as in the chosen design: green when finished,
@@ -832,7 +837,7 @@ class WashingMachineCard extends HTMLElement {
           <div class="hd"><div class="title" id="t"></div><div class="sub" id="d"></div></div></div>
         <div class="tiles"></div>
         <div class="list"></div>
-        <div class="buttons"><button class="close"><span class="glyph"><ha-icon icon="mdi:close"></ha-icon></span>Close</button></div></div>`,
+        <div class="buttons"><button class="close dismiss"><span class="glyph"><ha-icon icon="mdi:close"></ha-icon></span>Close</button></div></div>`,
       { focus: ".close", opener, onClose: () => (this._sheet = null) },
     );
     pop.root.querySelector(".close").addEventListener("click", () => pop.close(false));
@@ -857,7 +862,7 @@ class WashingMachineCard extends HTMLElement {
           <div class="hd"><div class="title" id="t"></div><div class="sub" id="d"></div></div></div>
         <div class="lab">This wash</div><div class="tiles wash-tiles"></div>
         <div class="lab">Last 7 days</div><div class="tiles week-tiles"></div>
-        <div class="buttons"><button class="close"><span class="glyph"><ha-icon icon="mdi:close"></ha-icon></span>Close</button></div></div>`,
+        <div class="buttons"><button class="close dismiss"><span class="glyph"><ha-icon icon="mdi:close"></ha-icon></span>Close</button></div></div>`,
       { focus: ".close", onClose: () => (this._sheet = null) },
     );
     pop.root.querySelector(".close").addEventListener("click", () => pop.close(false));
