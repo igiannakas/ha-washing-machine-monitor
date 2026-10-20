@@ -4,13 +4,13 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 
-// Close only dismisses a sheet, so it is the one darker-grey button (.28 against the rows' .05 and
-// .07), with its glyph in the text colour: it must not read as one more wash row (house style).
+// Close only dismisses a sheet, so it is the one dark-grey button – the theme's --dark-grey-color
+// with white text and glyph: it must not read as one more wash row (house style).
 function assertDismiss(root, label) {
   const css = root.querySelector("style").textContent;
-  assert.match(css, /button\.dismiss \{ background: rgba\(var\(--rgb-primary-text-color, 33,33,33\), \.28\);/, `${label}: Close is the darker grey`);
-  assert.match(css, /button\.dismiss \.glyph \{ background: rgba\(var\(--rgb-primary-text-color, 33,33,33\), \.14\); \}/, `${label}: its glyph circle`);
-  assert.match(css, /button\.dismiss \.glyph ha-icon \{ color: var\(--primary-text-color\); \}/, `${label}: its glyph reads on the grey`);
+  assert.match(css, /button\.dismiss \{ background: var\(--dark-grey-color, #606060\); color: var\(--text-primary-color, #fff\); \}/, `${label}: Close is the dark grey with white text`);
+  assert.match(css, /button\.dismiss \.glyph \{ background: rgba\(255,255,255,\.2\); \}/, `${label}: its glyph circle`);
+  assert.match(css, /button\.dismiss \.glyph ha-icon \{ color: var\(--text-primary-color, #fff\); \}/, `${label}: its glyph is white`);
   const buttons = root.querySelectorAll(".dismiss");
   assert.strictEqual(buttons.length, 1, `${label}: one way out`);
   assert.strictEqual(buttons[0], root.querySelector(".close"), `${label}: the way out is Close`);

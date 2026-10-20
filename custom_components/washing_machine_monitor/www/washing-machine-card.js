@@ -28,7 +28,7 @@
  *   navigation_path: /lovelace/washing-machine   # optional
  */
 
-const WMC_VERSION = "1.4.4";
+const WMC_VERSION = "1.4.5";
 const WMC_TAG = "washing-machine-card";
 const WMC_DOMAIN = "washing_machine_monitor";
 /* The "washing done" push opens the dashboard with ?wash=<when the wash finished, in Unix seconds>. */
@@ -235,11 +235,11 @@ const DIALOG_CSS = `
     background: rgba(var(--rgb-primary-text-color, 33,33,33), .07); color: var(--primary-text-color); }
   button .glyph { flex-basis: 36px; height: 36px; background: ${tint(C.grey, 20)}; }
   button .glyph ha-icon { --mdc-icon-size: 22px; color: ${C.grey}; }
-  /* Close – the button that only dismisses the pop-up – is a darker grey than the rows
-     above it, so it reads as the way out rather than one more row (house style, as the custom cards). */
-  button.dismiss { background: rgba(var(--rgb-primary-text-color, 33,33,33), .28); color: var(--primary-text-color); }
-  button.dismiss .glyph { background: rgba(var(--rgb-primary-text-color, 33,33,33), .14); }
-  button.dismiss .glyph ha-icon { color: var(--primary-text-color); }
+  /* Close – the button that only dismisses the pop-up – is filled in the theme's dark grey
+     with white text, so it reads as the way out rather than one more row (house style, as the custom cards). */
+  button.dismiss { background: var(--dark-grey-color, #606060); color: var(--text-primary-color, #fff); }
+  button.dismiss .glyph { background: rgba(255,255,255,.2); }
+  button.dismiss .glyph ha-icon { color: var(--text-primary-color, #fff); }
   button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
   button:active { filter: brightness(.92); }
   /* The day's washes, each in its glyph's circle as in the chosen design: green when finished,
