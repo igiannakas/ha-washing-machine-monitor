@@ -4,16 +4,18 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 
-// Close only dismisses a sheet, so it is the one dark-grey button – the theme's --dark-grey-color
-// with white text and glyph: it must not read as one more wash row (house style).
-function assertDismiss(root, label) {
+// A sheet closes with one round ✕ at the right of its title row – no Close row at the bottom, where
+// it read as one more wash row (house style).
+function assertSheetClose(root, label) {
   const css = root.querySelector("style").textContent;
-  assert.match(css, /button\.dismiss \{ background: var\(--dark-grey-color, #606060\); color: var\(--text-primary-color, #fff\); \}/, `${label}: Close is the dark grey with white text`);
-  assert.match(css, /button\.dismiss \.glyph \{ background: rgba\(255,255,255,\.2\); \}/, `${label}: its glyph circle`);
-  assert.match(css, /button\.dismiss \.glyph ha-icon \{ color: var\(--text-primary-color, #fff\); \}/, `${label}: its glyph is white`);
-  const buttons = root.querySelectorAll(".dismiss");
-  assert.strictEqual(buttons.length, 1, `${label}: one way out`);
-  assert.strictEqual(buttons[0], root.querySelector(".close"), `${label}: the way out is Close`);
+  assert.match(css, /\.x \{ all: unset;[^}]*flex: 0 0 42px; width: 42px; height: 42px; margin-left: auto; border-radius: 50%;/, `${label}: a 42px round ✕ pushed to the right`);
+  assert.match(css, /\.x \{[^}]*background: rgba\(var\(--rgb-primary-text-color, 33,33,33\), \.1\);/, `${label}: the ✕ on a light grey`);
+  const xs = root.querySelectorAll(".x");
+  assert.strictEqual(xs.length, 1, `${label}: one ✕`);
+  assert.strictEqual(xs[0].getAttribute("aria-label"), "Close", `${label}: the ✕ is named Close`);
+  assert.strictEqual(xs[0].parentElement, root.querySelector(".dialog > .row"), `${label}: the ✕ is in the title row`);
+  assert.strictEqual(root.activeElement, xs[0], `${label}: focus on the ✕`);
+  assert.strictEqual(root.querySelectorAll("button").length, 1, `${label}: no Close row as well`);
 }
 
 const SRC = fs.readFileSync(path.join(__dirname, "..", "custom_components", "washing_machine_monitor", "www", "washing-machine-card.js"), "utf8");
@@ -207,20 +209,20 @@ const pill = (r) => (r.querySelector(".pill").hidden ? null : text(r.querySelect
         assert.match(g.style.background, /green/);
         assert.match(g.querySelector("ha-icon").style.color, /green/);
       }
-      assertDismiss(sheet.shadowRoot, "day sheet");
-      sheet.shadowRoot.querySelector(".close").click();
+      assertSheetClose(sheet.shadowRoot, "day sheet");
+      sheet.shadowRoot.querySelector(".x").click();
       assert(!window.document.querySelector("wmc-day-sheet"));
     }
     // One wash: the same six tiles.
     tiles.find((t) => text(t.querySelector(".dv")) === "1").click();
     const sheet = window.document.querySelector("wmc-day-sheet");
     eq(sheetTiles(sheet).map((t) => t[1]), ["1", "1 h 52 min", "1 h 52 min", "0.84 kWh", "20p", "20p"]);
-    sheet.shadowRoot.querySelector(".close").click();
+    sheet.shadowRoot.querySelector(".x").click();
     // A day without washes: nothing happened, the icon stays grey.
     tiles.find((t) => text(t.querySelector(".dv")) === "0").click();
     const none = window.document.querySelector("wmc-day-sheet");
     assert.match(none.shadowRoot.querySelector(".row .glyph ha-icon").style.color, /grey/);
-    none.shadowRoot.querySelector(".close").click();
+    none.shadowRoot.querySelector(".x").click();
   }
 
   // 3. Washing: an orange circle (and nothing else coloured), "Started", the running wash in today's
@@ -281,7 +283,7 @@ const pill = (r) => (r.querySelector(".pill").hidden ? null : text(r.querySelect
     assert.match(text(sheet.shadowRoot.querySelector(".list")), /^\d\d:\d\d – \d\d:\d\d 1 h 52 min · 0\.84 kWh · 20p$/);
     assert.match(text(sheet.shadowRoot.querySelector(".sub")), / · 1 wash$/);
     assert.match(sheet.shadowRoot.querySelector(".row .glyph ha-icon").style.color, /green/);
-    sheet.shadowRoot.querySelector(".close").click();
+    sheet.shadowRoot.querySelector(".x").click();
   }
 
   // 5. Idle after washes today: today's energy and cost from the washes-today sensor.
@@ -313,12 +315,12 @@ const pill = (r) => (r.querySelector(".pill").hidden ? null : text(r.querySelect
     let sheet = window.document.querySelector("wmc-day-sheet");
     eq(sheetTiles(sheet), [["Washes", "2"], ["Time washing", "1 h 8 min"], ["Average", "34 min"], ["Energy", "0.28 kWh"], ["Cost", "7p"], ["Per wash", "3p"]]);
     eq([...sheet.shadowRoot.querySelectorAll(".wash .ws")].map(text), ["23 min · 0.00 kWh · 0p", "45 min · 0.27 kWh · 6p"]);
-    sheet.shadowRoot.querySelector(".close").click();
+    sheet.shadowRoot.querySelector(".x").click();
     // A day without washes still shows what the plug used.
     r.querySelectorAll(".day")[5].click();
     sheet = window.document.querySelector("wmc-day-sheet");
     eq(sheetTiles(sheet), [["Washes", "0"], ["Time washing", "–"], ["Average", "–"], ["Energy", "0.40 kWh"], ["Cost", "9p"], ["Per wash", "–"]]);
-    sheet.shadowRoot.querySelector(".close").click();
+    sheet.shadowRoot.querySelector(".x").click();
 
     const before = calls.length;
     hass.states["sensor.washing_machine_energy_today"] = { state: "0.31", attributes: { unit_of_measurement: "kWh" } };
@@ -359,9 +361,9 @@ const pill = (r) => (r.querySelector(".pill").hidden ? null : text(r.querySelect
     card.hass = { ...hass };
     await tick(10);
     eq(window.document.querySelectorAll("wmc-wash-sheet").length, 1, "opened once");
-    assertDismiss(sr, "wash sheet");
-    sr.querySelector(".close").click();
-    assert(!window.document.querySelector("wmc-wash-sheet"), "Close closes it");
+    assertSheetClose(sr, "wash sheet");
+    sr.querySelector(".x").click();
+    assert(!window.document.querySelector("wmc-wash-sheet"), "the ✕ closes it");
 
     // An older wash, linked from an old push: when it finished, without "Unload the clothes".
     const older = Math.floor(Date.parse(washes[0].end) / 1000);
@@ -372,7 +374,7 @@ const pill = (r) => (r.querySelector(".pill").hidden ? null : text(r.querySelect
     assert(old, "a link that arrives by navigating opens too");
     eq(text(old.shadowRoot.querySelector(".sub")), `Finished ${new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: TZ }).format(new Date(Date.parse(washes[0].end)))} ${hhmm(Date.parse(washes[0].end))}`);
     eq(old.shadowRoot.querySelectorAll(".wash-tiles .tile").length, 3);
-    old.shadowRoot.querySelector(".close").click();
+    old.shadowRoot.querySelector(".x").click();
 
     // Another washing machine's wash: left alone, the link stays for its own card.
     window.history.replaceState(null, "", `/lovelace/washing-machine?wash=${id + 1}`);

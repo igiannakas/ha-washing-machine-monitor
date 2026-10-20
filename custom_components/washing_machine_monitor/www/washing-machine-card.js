@@ -28,7 +28,7 @@
  *   navigation_path: /lovelace/washing-machine   # optional
  */
 
-const WMC_VERSION = "1.4.5";
+const WMC_VERSION = "1.5.0";
 const WMC_TAG = "washing-machine-card";
 const WMC_DOMAIN = "washing_machine_monitor";
 /* The "washing done" push opens the dashboard with ?wash=<when the wash finished, in Unix seconds>. */
@@ -229,17 +229,14 @@ const DIALOG_CSS = `
      does on the device icon. */
   .lab { margin: 20px 0 8px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .4px; color: var(--secondary-text-color); }
   .lab + .tiles { margin-top: 0; }
-  .buttons { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--divider-color, rgba(0,0,0,.12)); display: grid; gap: 8px; }
-  button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; height: 56px; padding-left: 10px;
-    border-radius: 28px; cursor: pointer; font-size: 16px; font-weight: 600;
-    background: rgba(var(--rgb-primary-text-color, 33,33,33), .07); color: var(--primary-text-color); }
-  button .glyph { flex-basis: 36px; height: 36px; background: ${tint(C.grey, 20)}; }
-  button .glyph ha-icon { --mdc-icon-size: 22px; color: ${C.grey}; }
-  /* Close – the button that only dismisses the pop-up – is filled in the theme's dark grey
-     with white text, so it reads as the way out rather than one more row (house style, as the custom cards). */
-  button.dismiss { background: var(--dark-grey-color, #606060); color: var(--text-primary-color, #fff); }
-  button.dismiss .glyph { background: rgba(255,255,255,.2); }
-  button.dismiss .glyph ha-icon { color: var(--text-primary-color, #fff); }
+  /* A sheet closes with a round ✕ at the right of its title row, out of the rows below it (the
+     user's choice, 20 Oct 2026; design tokens → Dialogs). */
+  .x { all: unset; box-sizing: border-box; flex: 0 0 42px; width: 42px; height: 42px; margin-left: auto; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--primary-text-color);
+    background: rgba(var(--rgb-primary-text-color, 33,33,33), .1); -webkit-tap-highlight-color: transparent; }
+  .x ha-icon { --mdc-icon-size: 24px; }
+  .x:active { filter: brightness(.92); }
+  .x:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
   button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
   button:active { filter: brightness(.92); }
   /* The day's washes, each in its glyph's circle as in the chosen design: green when finished,
@@ -834,13 +831,13 @@ class WashingMachineCard extends HTMLElement {
       "wmc-day-sheet",
       `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="t" aria-describedby="d">
         <div class="row"><div class="glyph"><ha-icon></ha-icon></div>
-          <div class="hd"><div class="title" id="t"></div><div class="sub" id="d"></div></div></div>
+          <div class="hd"><div class="title" id="t"></div><div class="sub" id="d"></div></div>
+          <button class="x" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button></div>
         <div class="tiles"></div>
-        <div class="list"></div>
-        <div class="buttons"><button class="close dismiss"><span class="glyph"><ha-icon icon="mdi:close"></ha-icon></span>Close</button></div></div>`,
-      { focus: ".close", opener, onClose: () => (this._sheet = null) },
+        <div class="list"></div></div>`,
+      { focus: ".x", opener, onClose: () => (this._sheet = null) },
     );
-    pop.root.querySelector(".close").addEventListener("click", () => pop.close(false));
+    pop.root.querySelector(".x").addEventListener("click", () => pop.close(false));
     this._sheet = { ...pop, day: k };
     this._paintDay();
     this._ink();
@@ -859,13 +856,13 @@ class WashingMachineCard extends HTMLElement {
       "wmc-wash-sheet",
       `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="t" aria-describedby="d">
         <div class="row"><div class="glyph"><ha-icon></ha-icon></div>
-          <div class="hd"><div class="title" id="t"></div><div class="sub" id="d"></div></div></div>
+          <div class="hd"><div class="title" id="t"></div><div class="sub" id="d"></div></div>
+          <button class="x" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button></div>
         <div class="lab">This wash</div><div class="tiles wash-tiles"></div>
-        <div class="lab">Last 7 days</div><div class="tiles week-tiles"></div>
-        <div class="buttons"><button class="close dismiss"><span class="glyph"><ha-icon icon="mdi:close"></ha-icon></span>Close</button></div></div>`,
-      { focus: ".close", onClose: () => (this._sheet = null) },
+        <div class="lab">Last 7 days</div><div class="tiles week-tiles"></div></div>`,
+      { focus: ".x", onClose: () => (this._sheet = null) },
     );
-    pop.root.querySelector(".close").addEventListener("click", () => pop.close(false));
+    pop.root.querySelector(".x").addEventListener("click", () => pop.close(false));
     this._sheet = { ...pop, wash: id };
     this._paintWash();
     this._ink();

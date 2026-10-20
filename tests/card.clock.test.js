@@ -59,7 +59,7 @@ const reply = (washes) => ({
     tiles[5].click();
     const sheet = window.document.querySelector("wmc-day-sheet");
     assert.strictEqual(text(sheet.shadowRoot.querySelector(".list")), "23:00 – 00:30 1 h 30 min · 0.80 kWh · 20p 22:00 – 23:30 1 h 30 min · 0.80 kWh · 20p");
-    sheet.shadowRoot.querySelector(".close").click();
+    sheet.shadowRoot.querySelector(".x").click();
     clock.uninstall();
   }
 
