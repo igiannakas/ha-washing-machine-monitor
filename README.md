@@ -127,7 +127,8 @@ the same design rules:
   as the Energy dashboard counts them. A plug that isn't on the Energy dashboard: today's
   washes' energy, a running one counted in. A day without washes shows none of them, so the
   card stays compact; how many washes each day had, and when the last one was, are the tiles
-  below.
+  below. They stay today's while the tiles page back a week: that week's totals are the line
+  under them.
 - **One tile per day** for the last 7 days (washes that finished that day, today on the right),
   a heat map in green: stronger with each wash (1, 2, 3 or more), a day without washes neutral.
   Under them the 7 days' totals, starting on the device icon's edge (set a touch inside it, so

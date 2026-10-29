@@ -57,7 +57,7 @@ from .const import (
     SAVE_DELAY_S,
     STORAGE_VERSION,
 )
-from .daily_energy import async_energy_per_day, board_statistic
+from .daily_energy import async_energy_per_day, async_energy_today, board_statistic
 from .phones import LIVE_AFTER, finished_push, is_phone, live_done, live_end, live_washing, wash_id
 from .tracker import (
     STATUS_FINISHED,
@@ -222,15 +222,20 @@ class WashMonitor:
         return None if prefs is None else price_from_energy_prefs(self.hass, prefs)
 
     async def async_daily_energy(self, first: date, last: date) -> dict[str, Any] | None:
-        """The plug's kWh per day from the Energy dashboard: {"statistic", "days"}, or None when
-        the plug isn't on the dashboard (or the recorder isn't running)."""
+        """The plug's kWh per day from the Energy dashboard: {"statistic", "days", "today"}, or
+        None when the plug isn't on the dashboard (or the recorder isn't running). "today" is
+        today's kWh so far whatever days were asked for: the card's numbers for today stay put
+        while its tiles show an older week."""
         if "recorder" not in self.hass.config.components:
             return None
         prefs = await self._async_energy_prefs()
         statistic = None if prefs is None else board_statistic(self.hass, prefs, self.power_entity_id)
         if statistic is None:
             return None
-        return {"statistic": statistic, "days": await async_energy_per_day(self.hass, statistic, first, last)}
+        days = await async_energy_per_day(self.hass, statistic, first, last)
+        key = dt_util.now(dt_util.get_default_time_zone()).date().isoformat()
+        today = days[key] if key in days else await async_energy_today(self.hass, statistic)
+        return {"statistic": statistic, "days": days, "today": today}
 
     # --- lifecycle ----------------------------------------------------------------------
 

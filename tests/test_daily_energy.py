@@ -66,6 +66,8 @@ async def test_days_energy_comes_from_the_energy_dashboards_statistics(
         await async_wait_recording_done(hass)
 
         energy = await entry.runtime_data.async_daily_energy(date(2026, 10, 11), date(2026, 10, 16))
+        # An older week, as the card asks for it when it pages back: its own days, and today still.
+        older = await entry.runtime_data.async_daily_energy(date(2026, 10, 6), date(2026, 10, 12))
     assert energy["statistic"] == ENERGY_TODAY
     days = energy["days"]
     assert list(days) == ["2026-10-11", "2026-10-12", "2026-10-13", "2026-10-14"]  # never past today
@@ -73,3 +75,7 @@ async def test_days_energy_comes_from_the_energy_dashboards_statistics(
     assert days["2026-10-12"] == pytest.approx(0.48)
     assert days["2026-10-13"] == pytest.approx(0.24)
     assert days["2026-10-14"] == pytest.approx(0.14)
+    assert energy["today"] == days["2026-10-14"]
+    assert list(older["days"]) == [f"2026-10-{d:02d}" for d in range(6, 13)]
+    assert older["days"]["2026-10-12"] == pytest.approx(0.48)
+    assert older["today"] == pytest.approx(0.14)  # the 14th's, though the week ends on the 12th

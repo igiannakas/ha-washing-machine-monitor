@@ -84,7 +84,8 @@ async def ws_washes(hass: HomeAssistant, connection: websocket_api.ActiveConnect
             "status": monitor.status,
             "current": monitor.current_wash(),
             "first_wash": first,
-            # The plug's kWh per local day, from the Energy dashboard (None: not on it).
+            # The plug's kWh per local day, and today's so far, from the Energy dashboard (None:
+            # not on it).
             "energy": energy,
             "washes": [w.as_dict() for w in washes_between(monitor.log, start, end)],
         },

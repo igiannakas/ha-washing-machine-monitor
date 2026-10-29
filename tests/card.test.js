@@ -58,7 +58,10 @@ async function setup({ canvas = null } = {}) {
   return window;
 }
 
-function scenario(window, { status = "idle", watts = "1.2", startedMinAgo = 48, soFar = 0.62, washes = [], todayWashes = 0, firstWash = null, wsError = null, energy = null } = {}) {
+/* `energy`: the plug's Energy dashboard figures, { statistic, days: { "YYYY-MM-DD": kWh } }. Sent
+   as the integration sends them: the days of the asked-for window, and today's so far whichever
+   week is asked for. `sendsToday: false` is an integration from before 1.5.1, without today's. */
+function scenario(window, { status = "idle", watts = "1.2", startedMinAgo = 48, soFar = 0.62, washes = [], todayWashes = 0, firstWash = null, wsError = null, energy = null, sendsToday = true } = {}) {
   const now = Date.now();
   const states = {
     [ENTITIES.status]: {
@@ -83,6 +86,12 @@ function scenario(window, { status = "idle", watts = "1.2", startedMinAgo = 48, 
       if (wsError) throw wsError;
       const s = Date.parse(msg.start);
       const e = Date.parse(msg.end);
+      const inWindow = (k) => Date.parse(`${k}T12:00:00Z`) >= s && Date.parse(`${k}T12:00:00Z`) < e;
+      const sent = energy && {
+        statistic: energy.statistic,
+        days: Object.fromEntries(Object.entries(energy.days).filter(([k]) => inWindow(k))),
+        ...(sendsToday ? { today: energy.days[dayKey(new Date())] ?? 0 } : {}),
+      };
       return {
         title: "Washing machine",
         entities: ENTITIES,
@@ -92,7 +101,7 @@ function scenario(window, { status = "idle", watts = "1.2", startedMinAgo = 48, 
         status,
         current: status === "washing" ? { started: states[ENTITIES.status].attributes.started, kwh: soFar } : null,
         first_wash: firstWash ?? (washes[0] ? washes[0].end : null),
-        energy,
+        energy: sent,
         washes: washes.filter((w) => Date.parse(w.end) >= s && Date.parse(w.end) < e),
       };
     },
@@ -408,6 +417,43 @@ const pill = (r) => (r.querySelector(".pill").hidden ? null : text(r.querySelect
     await tick(10);
     eq(text(r.querySelector(".ft")), "Last 7 days · 1 wash · 0.84 kWh · 20p");
     assert(r.querySelector(".next").disabled);
+  }
+
+  // 7b. Paging back while a wash runs, with the plug on the Energy dashboard: today's numbers stay
+  //     today's (the head row's too); the older week's totals are the footer's.
+  {
+    const ago = (n) => dayKey(new Date(Date.now() - n * DAY));
+    const days = { [ago(0)]: 0.88, [ago(8)]: 1.2, [ago(9)]: 1.96 };
+    const washes = [wash(9 * DAY), wash(8 * DAY), wash(3 * 3600000), wash(2 * 3600000)];
+    const opts = { status: "washing", watts: "90", startedMinAgo: 22, soFar: 0.1, washes, todayWashes: 2, energy: { statistic: "sensor.washing_machine_energy_today", days } };
+    const today = [["22 min", "Washing for"], ["0.88 kWh", "Today"], ["21p", "Today's cost"]];
+    {
+      const { hass } = scenario(window, opts);
+      hass.states["sensor.washing_machine_energy_today"] = { state: "0.88", attributes: { unit_of_measurement: "kWh" } };
+      const { root, card } = mount(window, hass);
+      await tick(10);
+      const r = root();
+      eq(stats(r), today);
+      r.querySelector(".prev").click();
+      await tick(10);
+      eq(stats(r), today, "an older week keeps today's numbers");
+      assert.match(text(r.querySelector(".sc")), /^Started \d\d:\d\d$/);
+      assert.match(text(r.querySelector(".ft")), /^\d{1,2}(–| \w{3} – )\d{1,2} \w{3} · 2 washes · 3\.16 kWh · 75p$/);
+      card.remove();
+    }
+    // The card file is new before Home Assistant has restarted on the integration that sends
+    // today's energy with every week: this week still has it, an older week can't.
+    {
+      const { hass } = scenario(window, { ...opts, sendsToday: false });
+      const { root, card } = mount(window, hass);
+      await tick(10);
+      const r = root();
+      eq(stats(r), today);
+      r.querySelector(".prev").click();
+      await tick(10);
+      eq(stats(r), [["22 min", "Washing for"], ["–", "Today"], ["–", "Today's cost"]]);
+      card.remove();
+    }
   }
 
   // 8. A finished wash refetches (the total changed); an unavailable power sensor says so.

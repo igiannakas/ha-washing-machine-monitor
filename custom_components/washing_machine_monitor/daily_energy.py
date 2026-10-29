@@ -85,6 +85,12 @@ async def async_energy_per_day(hass: HomeAssistant, statistic: str, first: date,
     return days
 
 
+async def async_energy_today(hass: HomeAssistant, statistic: str) -> float:
+    """kWh today so far, as async_energy_per_day counts today: for when its days don't include it."""
+    tz = dt_util.get_default_time_zone()
+    return await _async_today(hass, statistic, datetime.combine(dt_util.now(tz).date(), time.min, tzinfo=tz))
+
+
 async def _async_today(hass: HomeAssistant, statistic: str, start: datetime) -> float:
     recorder = get_instance(hass)
     so_far = await recorder.async_add_executor_job(

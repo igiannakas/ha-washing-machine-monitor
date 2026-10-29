@@ -9,10 +9,11 @@
  *   ("Started 17:31", or the finished wash's length, energy and cost in pence). At the end, while a wash
  *   runs, the power pill with the plug's watts (orange), which opens the power sensor. The card
  *   doesn't switch the plug.
- * - Today's numbers, split by straight dividers: washes, the running wash's time (or when the last
- *   one ended), and the plug's energy today and its cost, as the Energy dashboard counts them
- *   (the integration reads the plug's entry there). A plug that isn't on the Energy dashboard:
- *   today's washes' energy, the running one counted in.
+ * - Today's numbers, split by straight dividers, once there's been a wash today or one is running:
+ *   the running wash's time, and the plug's energy today and its cost, as the Energy dashboard
+ *   counts them (the integration reads the plug's entry there). A plug that isn't on the Energy
+ *   dashboard: today's washes' energy, the running one counted in. They stay today's while the
+ *   tiles page back.
  * - One tile per day for the last 7 days (washes that finished that day, today on the right) and
  *   the 7 days' totals, with ‹ › to page back a week at a time. Tapping a day opens its sheet: the
  *   date and count under the day, six tiles (washes, time washing, average; energy and cost from
@@ -28,7 +29,7 @@
  *   navigation_path: /lovelace/washing-machine   # optional
  */
 
-const WMC_VERSION = "1.5.0";
+const WMC_VERSION = "1.5.1";
 const WMC_TAG = "washing-machine-card";
 const WMC_DOMAIN = "washing_machine_monitor";
 /* The "washing done" push opens the dashboard with ?wash=<when the wash finished, in Unix seconds>. */
@@ -558,13 +559,17 @@ class WashingMachineCard extends HTMLElement {
     // Today's energy and cost, only once there is something to tell: a wash finished today, or
     // one is running (and then how long it has been going). The tiles below already show how many
     // washes each day had, today's included, and when the last one was; a day without washes
-    // shows none of these.
+    // shows none of these. They are today's whichever week the tiles show, like the head row: the
+    // week's own totals are the footer's.
     const today = S[ent.washes_today];
     const done = num(today?.state);
     const stats = [];
     if (d && (done > 0 || key === "washing")) {
       if (key === "washing") stats.push({ v: elapsed === null ? "–" : dur(elapsed), l: "Washing for", e: ent.status });
-      const board = d.energy ? num(d.energy.days?.[dayKeyFn(tz)(new Date())]) : null;
+      // The integration sends today's energy with every week (1.5.1). Until Home Assistant has
+      // restarted on it, the card file can already be the new one: then today is in this week's
+      // days, or unknown on an older week.
+      const board = d.energy ? num(d.energy.today ?? d.energy.days?.[dayKeyFn(tz)(new Date())]) : null;
       let kwh;
       let cost;
       if (d.energy) {
