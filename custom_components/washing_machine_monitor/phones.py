@@ -8,7 +8,7 @@ the clothes" under it, and the wash in numbers. Tapping it opens the dashboard p
 it (?wash=<when it finished, in Unix seconds>), and the card there opens that wash.
 
 The Live Activity (iPhone, iOS 17.2 and later; a Live Update on Android 16): once a wash has run for
-LIVE_AFTER with the machine drawing power, the lock screen shows "Washing machine on", a timer
+LIVE_AFTER with the machine drawing power, the lock screen shows "Washing machine", a timer
 counting up from the start (the phone keeps it going: no update is sent for it) and "since 11:31" on
 the right. At the end it turns green and says it's done and what to do, quietly: the push is the
 alert. It stays until someone opens the wash by tapping the push or it (the card tells the
@@ -17,7 +17,8 @@ app's notify actions (mobile_app_*) get it; any other notify action would show e
 message.
 
 On an iPhone the timer takes the message line's place, and the title is set once, when the Live
-Activity starts: the green one keeps LIVE_TITLE, so its line says the wash is done.
+Activity starts: the green one keeps LIVE_TITLE. So the title names the machine and not a state,
+and reads true both while it washes and once it's done; the line under it says which.
 """
 from __future__ import annotations
 
@@ -31,7 +32,7 @@ GREEN = "#4CAF50"  # finished, as on the card
 ORANGE = "#FF9800"  # washing, as on the card
 WHITE = "#FFFFFF"
 UNLOAD = "Unload the clothes"
-LIVE_TITLE = "Washing machine on"  # the Live Activity's title, from its start to the end
+LIVE_TITLE = "Washing machine"  # the Live Activity's title, from its start to the end: no state in it
 LINK_KEY = "wash"  # the card reads it from the address the push opens
 # A false start (a door lock, the machine's switch-on surge) is over within seconds; a wash is still
 # drawing power after this, so its Live Activity never comes and goes for nothing.
@@ -78,7 +79,7 @@ def finished_push(
 
 
 def live_washing(started: datetime, *, tz: tzinfo, path: str | None, tag: str) -> dict[str, Any]:
-    """Washing machine on / a timer counting up from the start (one in the past counts up) / since
+    """Washing machine / a timer counting up from the start (one in the past counts up) / since
     11:31 on the right. The message is for Android, which shows it beside the timer."""
     since = f"{started.astimezone(tz):%H:%M}"
     data: dict[str, Any] = {
@@ -96,7 +97,7 @@ def live_washing(started: datetime, *, tz: tzinfo, path: str | None, tag: str) -
 
 
 def live_done(wash: Wash, *, tz: tzinfo, path: str | None, tag: str) -> dict[str, Any]:
-    """Washing machine on / Done after 1 h 52 min · Unload the clothes, the finish time on the right.
+    """Washing machine / Done after 1 h 52 min · Unload the clothes, the finish time on the right.
     No alert of its own (silent on iPhone, alert_once on Android): the push that goes with it is the
     alert."""
     data: dict[str, Any] = {

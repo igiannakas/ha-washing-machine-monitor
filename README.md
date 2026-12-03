@@ -89,14 +89,15 @@ Turn on **Live Activity while washing** for a lock-screen timer on the phones th
 Assistant app (iPhone with iOS 17.2 or later, also in the Dynamic Island; a Live Update on
 Android 16). It is a Labs feature of the app and needs Home Assistant 2026.7 or later.
 
-- It appears two minutes into a wash, with the machine drawing power: **Washing machine on**,
+- It appears two minutes into a wash, with the machine drawing power: **Washing machine**,
   a timer counting up from the start, and *since 11:31* on the right. The phone keeps the timer
   going, so nothing more is sent while the wash runs. A door lock or a switch-on surge is over
   long before, so it never comes and goes for nothing; a programme cancelled after that ends it
   again.
 - At the end it turns green (*Done after 1 h 52 min · Unload the clothes*, the finish time on
   the right) without an alert of its own: the push is the alert. Tapping it opens the wash. An
-  iPhone keeps the title a Live Activity started with, so it still reads *Washing machine on*.
+  iPhone keeps the title a Live Activity started with, so the title names the machine and the
+  line under it says what it is doing.
 - It stays until someone opens the wash by tapping the push or the Live Activity (the card
   tells the integration), then goes from every phone. The next wash starting replaces it; turning
   it off or deleting the washing machine ends it too. A restart neither starts it again nor

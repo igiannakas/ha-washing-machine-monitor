@@ -57,10 +57,10 @@ def test_the_link_names_the_wash_by_its_end() -> None:
 
 
 def test_the_live_activity_counts_up_from_the_start() -> None:
-    """Washing machine on, the phone's own timer counting up, since 11:15 on the right: nothing to
+    """Washing machine, the phone's own timer counting up, since 11:15 on the right: nothing to
     re-send while the wash runs."""
     p = phones.live_washing(WASH.start, tz=LONDON, path="/lovelace/washing-machine", tag="washing_machine_monitor_E1_live")
-    assert p["title"] == "Washing machine on"
+    assert p["title"] == "Washing machine"
     assert p["message"] == "Washing since 11:15"  # Android shows it beside the timer; on an iPhone the timer is the line
     assert p["data"] == {
         "tag": "washing_machine_monitor_E1_live",
@@ -76,10 +76,20 @@ def test_the_live_activity_counts_up_from_the_start() -> None:
     }
 
 
+def test_the_title_is_true_washing_and_done() -> None:
+    """One title for the whole Live Activity (an iPhone never changes it), so it carries no state: a
+    finished wash under "Washing machine on" contradicted the "Washing done" push beside it."""
+    started = phones.live_washing(WASH.start, tz=LONDON, path=None, tag="T")
+    done = phones.live_done(WASH, tz=LONDON, path=None, tag="T")
+    assert started["title"] == done["title"] == phones.LIVE_TITLE == "Washing machine"
+    assert not phones.LIVE_TITLE.lower().endswith((" on", " running", " washing"))
+
+
 def test_done_is_quiet_and_green_and_links_to_the_wash() -> None:
     p = phones.live_done(WASH, tz=LONDON, path="/lovelace/washing-machine", tag="T")
-    # An iPhone keeps the title the Live Activity started with: the line says the wash is done.
-    assert p["title"] == "Washing machine on"
+    # An iPhone keeps the title the Live Activity started with: it names the machine, with no state
+    # in it, and the line says the wash is done.
+    assert p["title"] == "Washing machine"
     assert p["message"] == f"Done after 2{NB}h{NB}7{NB}min · Unload the clothes"
     d = p["data"]
     assert d["live_update"] and d["silent"] and d["alert_once"]  # the push is the alert

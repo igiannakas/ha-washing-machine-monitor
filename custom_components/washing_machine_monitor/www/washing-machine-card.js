@@ -29,7 +29,7 @@
  *   navigation_path: /lovelace/washing-machine   # optional
  */
 
-const WMC_VERSION = "1.5.1";
+const WMC_VERSION = "1.5.2";
 const WMC_TAG = "washing-machine-card";
 const WMC_DOMAIN = "washing_machine_monitor";
 /* The "washing done" push opens the dashboard with ?wash=<when the wash finished, in Unix seconds>. */
